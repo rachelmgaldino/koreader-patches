@@ -18,19 +18,19 @@ A patch renamed with a trailing `.disabled` (e.g. `2-bookshelf-faded-finished.lu
 
 | File | Targets | What it does |
 |---|---|---|
-| `2-bookshelf-add-to-tbr.lua` | [bookshelf](https://github.com/koreader/koreader) | Adds an "Add To TBR" toggle to the book long-press Edit tab (between Favourite and Remove from history), plus a cover badge for books currently in the "To Be Read" collection. |
+| `2-bookshelf-add-to-tbr.lua` | [bookshelf](https://github.com/AndyHazz/bookshelf.koplugin) | Adds an "Add To TBR" toggle to the book long-press Edit tab (between Favourite and Remove from history), plus a cover badge for books currently in the "To Be Read" collection. |
 | `2-bookshelf-on-hold-badge.lua` | bookshelf | Replaces the on-hold pause badge's rendering. |
 | `2-bookshelf-on-hold-stripes.lua` | bookshelf | Diagonal-hatch stripe overlay for on-hold book covers, instead of the plugin's full fade — keeps on-hold and finished books visually distinct. |
 | `2-bookshelf-faded-finished.lua.disabled` | bookshelf | Gave finished books the same faded/recessed treatment as on-hold books. **Disabled** — bookshelf shipped this natively as a "Fade finished books" setting, so the patch is redundant. |
 | `2-tbr-finish-prompt.lua` | core (`ReaderStatus`) | Prompts to remove a book from the TBR collection when you finish reading it. |
 | `2-opening-title-author.lua` | core (`ReaderUI`) | Replaces the raw-filename "Opening file..." message with a styled Title/Author/Series card, matching bookshelf's book-cover aesthetic. |
-| `2-bookends-epub-only.lua` | [bookends](https://github.com/koreader/koreader) | Forces Bookends off for non-EPUB documents (in-memory only — doesn't touch the saved toggle), so it no longer needs manual toggling per-CBZ. |
+| `2-bookends-epub-only.lua` | [bookends](https://github.com/AndyHazz/bookends.koplugin) | Forces Bookends off for non-EPUB documents (in-memory only — doesn't touch the saved toggle), so it no longer needs manual toggling per-CBZ. |
 | `2-metafileextract-custom-pattern.lua` | [metafileextract](https://github.com/rafaelmeirim/metafileextract.koplugin) | Custom filename-parsing pattern. |
-| `2-rakuyomi-logger-error-fix.lua` | [rakuyomi](https://github.com/rakuyomi/rakuyomi) | Fixes a real crash: `logger.error` (doesn't exist in KOReader's logger module) was called instead of `logger.err` in five job files, crashing the whole app on any network hiccup during a background job. |
+| `2-rakuyomi-logger-error-fix.lua` | [rakuyomi](https://github.com/tachibana-shin/rakuyomi) | Fixes a real crash: `logger.error` (doesn't exist in KOReader's logger module) was called instead of `logger.err` in five job files, crashing the whole app on any network hiccup during a background job. |
 | `2-rakuyomi-show-source.lua` | rakuyomi | Shows the manga's source in Library/Search results, in both grid and base view modes. |
 | `2-rakuyomi-repeat-last-search.lua` | rakuyomi | Remembers your last manga search and pre-fills it next time; adds a Clear button. |
 | `2-rakuyomi-shorten-timeout.lua` | rakuyomi | Shortens the default backend request timeout from ~60s to 10s, so a stuck request fails fast instead of freezing the reader for up to a minute. |
-| `2-hardcoverapp-mark-reading-prompt.lua` | [hardcoverapp](https://github.com/hardcoverapp/koreader-hardcover) | After N pages (default 10, adjustable via a spinner added to hardcoverapp's own Settings) of a book, checks its Hardcover status: prompts to mark it Currently Reading if linked but not already, or to link *and* mark it if not linked at all. |
+| `2-hardcoverapp-mark-reading-prompt.lua` | [hardcoverapp](https://github.com/Billiam/hardcoverapp.koplugin) | After N pages (default 10, adjustable via a spinner added to hardcoverapp's own Settings) of a book, checks its Hardcover status: prompts to mark it Currently Reading if linked but not already, or to link *and* mark it if not linked at all. |
 | `2-hardcoverapp-sync-rating.lua` | core (`BookStatusWidget`) + hardcoverapp | Syncs a book's star rating to Hardcover the moment it's set — hardcoverapp's own automatic sync only ever looks at read *status*, never the rating sitting right next to it in the same sidecar data. Also dedupes the end-of-book notification down to one. |
 
 ## Conventions
