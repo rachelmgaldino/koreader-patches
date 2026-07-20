@@ -1,0 +1,92 @@
+-- 2-bookshelf-faded-finished.lua
+--
+-- User patch for the "bookshelf" KOReader plugin: extends the on-hold
+-- "faded cover" treatment to finished books too, so a finished cover is
+-- both faded (recessed toward the page, no border/shadow -- exactly like
+-- a faded on-hold cover) AND still carries its normal completed badge
+-- (whatever progress_badge_style is set to -- "bookmark" by default).
+--
+-- Bookshelf itself only exposes fade as an on_hold_display option
+-- (none / pause / fade / both); there's no equivalent for "complete" /
+-- "finished" status. This patch adds one by piggy-backing on the exact
+-- same on_hold_fade flag the renderer (bookshelf_spine_widget.lua) already
+-- checks in two places (_renderShadowedCard's shadow-skip and
+-- _wrapCoverInCard's white-border/lightenRect treatment) -- neither of
+-- those call sites care WHY on_hold_fade is true, so setting it for
+-- finished books gets the identical faded/recessed look for free, with no
+-- changes needed outside CoverProgress.decide().
+--
+-- INSTALL: copy this file into your KOReader settings directory under
+-- "patches/", e.g. koreader/patches/2-bookshelf-faded-finished.lua.
+--
+-- TWEAK: set FADE_FINISHED_COVERS to false below to disable without
+-- removing the file. The fade INTENSITY is whatever bookshelf already
+-- uses for on-hold covers (ON_HOLD_FADE = 0.6 in bookshelf_spine_widget.lua)
+-- -- reused as-is so finished and on-hold covers read as the same family
+-- of "de-emphasised" cover; changing that number would mean patching
+-- bookshelf_spine_widget.lua itself, out of scope here.
+
+local FADE_FINISHED_COVERS = true
+
+-- See the matching comment in 2-bookshelf-patch.lua: everything here is
+-- caught and logged rather than allowed to escape, since this runs during
+-- KOReader's own startup/render loop.
+local function _installFadedFinished()
+    local ok, CoverProgress = pcall(require, "lib/bookshelf_cover_progress")
+    if not ok or not CoverProgress then
+        return false
+    end
+
+    local ok2, err = pcall(function()
+        local original_decide = CoverProgress.decide
+
+        -- CoverProgress.decide() resolves book.status internally (with a
+        -- readProgress fallback for "light" book records that arrive with
+        -- status == nil) but never writes the resolved value back onto the
+        -- book table, so we can't just read book.status after calling it --
+        -- we re-resolve it the same way decide() does. Repo.readProgress is
+        -- TTL-cached, so this second lookup (only taken when book.status is
+        -- already nil) is cheap.
+        local function _resolveStatus(book)
+            if not book then return nil end
+            if book.status ~= nil then return book.status end
+            if not book.filepath then return nil end
+            local ok3, Repo = pcall(require, "lib/bookshelf_book_repository")
+            if not ok3 or not Repo then return nil end
+            local ok4, _pct, status = pcall(Repo.readProgress, book.filepath)
+            if not ok4 then return nil end
+            return status
+        end
+
+        ---@diagnostic disable-next-line: duplicate-set-field
+        CoverProgress.decide = function(book)
+            local result = original_decide(book)
+            if not FADE_FINISHED_COVERS or not result then
+                return result
+            end
+            local ok3, status = pcall(_resolveStatus, book)
+            if ok3 and (status == "complete" or status == "finished") then
+                result.on_hold_fade = true
+            end
+            return result
+        end
+    end)
+
+    if not ok2 then
+        require("logger").warn("[bookshelf-patch] faded-finished: install failed:", err)
+        return false
+    end
+    return true
+end
+
+if not _installFadedFinished() then
+    -- bookshelf.koplugin wasn't on package.path yet (this patch ran before
+    -- KOReader's plugin loader got to it) -- retry once, shortly after
+    -- startup finishes, instead of silently never patching.
+    local UIManager = require("ui/uimanager")
+    UIManager:scheduleIn(2, function()
+        if not _installFadedFinished() then
+            require("logger").warn("[bookshelf-patch] faded-finished: bookshelf.koplugin not found, skipping")
+        end
+    end)
+end
