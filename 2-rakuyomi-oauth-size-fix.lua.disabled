@@ -1,0 +1,64 @@
+-- 2-rakuyomi-oauth-size-fix.lua
+--
+-- RETIRED 2026-09-04 -- kept for history, not installed. Rakuyomi v1.41.5
+-- ships the real fix upstream: PR #295 (this repo's owner's own first
+-- open-source contribution, merged by the maintainer 2026-08-18, closing
+-- issue #294) changed OAuthFlowView.lua:122 to use Size.span.vertical_default
+-- directly, so this local workaround has nothing left to do. See README.
+--
+-- ---------------------------------------------------------------------
+--
+-- User patch: fixes a crash in Rakuyomi's native tracking OAuth sign-in
+-- screen. OAuthFlowView.lua (new in v1.39.x, the QR-code sign-in flow for
+-- AniList/MyAnimeList/Shikimori/etc.) references Size.span.vertical_small,
+-- a spacing constant that doesn't exist in this KOReader's own
+-- frontend/ui/size.lua -- it only defines span.horizontal_default,
+-- horizontal_small, vertical_default, and vertical_large.
+--
+-- In a debug build (this one), reading a Size property that doesn't exist
+-- doesn't return nil -- size.lua's own strict __index metatable (applied
+-- to every Size sub-table, size.lua:97-101) throws instead, crashing the
+-- whole app. Confirmed via crash.log:
+--
+--   ./luajit: frontend/ui/size.lua:91: Size: this property does not
+--   exist: Size.span.vertical_small
+--   stack traceback:
+--       [C]: in function 'error'
+--       frontend/ui/size.lua:91: in function '__index'
+--       plugins/rakuyomi.koplugin/OAuthFlowView.lua:122: in function 'init'
+--       frontend/ui/widget/widget.lua:46: in function 'new'
+--       ...ns/rakuyomi.koplugin/widgets/FocusManagerWithTopZone.lua:7: in function 'new'
+--
+-- This hits every service's "Sign in" button, not just AniList's -- the
+-- crash fires in OAuthFlowView:init(), before anything service-specific
+-- runs.
+--
+-- Fix: add the missing constant ourselves, before anything can read it.
+-- Value copies Size.span.vertical_default -- the closest existing
+-- spacing token -- since this is purely a "stop the crash" fix, not an
+-- attempt to guess what spacing Rakuyomi's author actually intended.
+--
+-- This is a local workaround, not a real fix -- reported upstream too
+-- (see https://github.com/tachibana-shin/rakuyomi/issues). Safe to
+-- delete this patch once a Rakuyomi release defines the constant itself.
+--
+-- INSTALL: copy this file into your KOReader settings directory under
+-- "patches/", e.g. koreader/patches/2-rakuyomi-oauth-size-fix.lua
+-- (the "2-" prefix runs it once KOReader's own UI is up; see KOReader's
+-- "User patches" wiki page for details on the numbering).
+
+local logger = require("logger")
+
+local LOG_PREFIX = "[rakuyomi-patch] oauth-size-fix:"
+
+local ok, err = pcall(function()
+    local Size = require("ui/size")
+    if Size.span and rawget(Size.span, "vertical_small") == nil then
+        Size.span.vertical_small = Size.span.vertical_default
+        logger.info(LOG_PREFIX, "added missing Size.span.vertical_small")
+    end
+end)
+
+if not ok then
+    logger.warn(LOG_PREFIX, "failed to patch Size.span:", err)
+end

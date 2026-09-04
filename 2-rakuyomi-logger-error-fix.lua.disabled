@@ -1,5 +1,13 @@
 -- 2-rakuyomi-logger-error-fix.lua
 --
+-- RETIRED 2026-09-04 -- kept for history, not installed. Rakuyomi fixed the
+-- typo upstream: as of v1.41.5 there are zero `logger.error(` calls left in
+-- the plugin (was five), so there is nothing for this alias to catch. The
+-- patch itself was always harmless (a defensive global alias) but is now
+-- dead weight. See README.
+--
+-- ---------------------------------------------------------------------
+--
 -- User patch: fixes a crash in the "Rakuyomi" KOReader plugin caused by a
 -- typo in its own code. At least five of its background job files --
 -- jobs/RefreshLibraryChapters.lua, RefreshLibraryDetails.lua,
