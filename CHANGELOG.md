@@ -2,7 +2,8 @@
 
 ## 2026-12-16
 
-Compatibility pass for bookshelf 6.9.0 (from 4.4.1).
+Compatibility pass for bookshelf 6.9.0 (from 4.4.1) and bookends 5.31.0
+(from 5.22.0).
 
 - **`2-bookshelf-add-to-tbr.lua`: the TBR button is back, as an action
   card.** Bookshelf 6.x replaced the Edit tab's Favourite /
@@ -25,6 +26,12 @@ Compatibility pass for bookshelf 6.9.0 (from 4.4.1).
   `surface`, so spine shelves read the covers' mark settings and on-hold
   spines lost their fade. Spine shelves now keep bookshelf's own fade, and
   covers keep the stripes.
+- **`2-bookends-epub-only.lua` retired (renamed `.disabled`).** Bookends
+  5.31.0 can hide itself per file type ("Auto preset by file type" with a
+  CBZ rule set to Hidden), using its own flag that nothing resets. The
+  patch only overrode the in-memory toggle, which Bookends re-reads from
+  its saved settings whenever it schedules a repaint, after waking from
+  sleep for one, so the native rule is also the more reliable one.
 
 ## 2026-07-20
 

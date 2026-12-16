@@ -1,5 +1,13 @@
 -- 2-bookends-epub-only.lua
 --
+-- RETIRED, kept for history, not installed (2026-12-16).
+-- Replaced by a native Bookends feature (5.31.0): Bookends -> "Auto preset by
+-- file type" -> a CBZ rule set to Hidden. Besides doing the same job, the
+-- native rule holds: Bookends re-reads its saved "enabled" flag whenever it
+-- schedules a repaint (after the device wakes from sleep, for one), which
+-- undoes this patch's in-memory override, while the native rule sets a
+-- separate flag (_format_hidden) that nothing re-reads.
+--
 -- User patch: restricts the third-party "Bookends" footer/overlay plugin to
 -- EPUB documents only, so it doesn't need to be manually toggled off every
 -- time a CBZ (or any other non-epub) file is opened.
