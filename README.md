@@ -18,9 +18,9 @@ A patch renamed with a trailing `.disabled` (e.g. `2-bookshelf-faded-finished.lu
 
 | File | Targets | What it does |
 |---|---|---|
-| `2-bookshelf-add-to-tbr.lua` | [bookshelf](https://github.com/AndyHazz/bookshelf.koplugin) | Adds an "Add To TBR" toggle to the book long-press Edit tab (between Favourite and Remove from history), plus a cover badge for books currently in the "To Be Read" collection. |
+| `2-bookshelf-add-to-tbr.lua` | [bookshelf](https://github.com/AndyHazz/bookshelf.koplugin) | Adds an "Add to TBR" / "Remove from TBR" action for the "To Be Read" collection, plus a cover badge for books in it. The action is registered through core KOReader's `FileManager:addFileDialogButtons`, so it shows as a card in bookshelf's book popup and in KOReader's own long-press menu, independent of bookshelf's layout. |
 | `2-bookshelf-on-hold-badge.lua` | bookshelf | Replaces the on-hold pause badge's rendering. |
-| `2-bookshelf-on-hold-stripes.lua` | bookshelf | Diagonal-hatch stripe overlay for on-hold book covers, instead of the plugin's full fade — keeps on-hold and finished books visually distinct. |
+| `2-bookshelf-on-hold-stripes.lua` | bookshelf | Diagonal-hatch stripe overlay for on-hold book covers, instead of the plugin's full fade — keeps on-hold and finished books visually distinct. Covers only: on spine shelves, on-hold books keep bookshelf's own fade. |
 | `2-bookshelf-faded-finished.lua.disabled` | bookshelf | Gave finished books the same faded/recessed treatment as on-hold books. **Disabled** — bookshelf shipped this natively as a "Fade finished books" setting, so the patch is redundant. |
 | `2-tbr-finish-prompt.lua` | core (`ReaderStatus`) | Prompts to remove a book from the TBR collection when you finish reading it. |
 | `2-opening-title-author.lua` | core (`ReaderUI`) | Replaces the raw-filename "Opening file..." message with a styled Title/Author/Series card, matching bookshelf's book-cover aesthetic. |

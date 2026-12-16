@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-16
+
+Compatibility pass for bookshelf 6.9.0 (from 4.4.1).
+
+- **`2-bookshelf-add-to-tbr.lua`: the TBR button is back, as an action
+  card.** Bookshelf 6.x replaced the Edit tab's Favourite /
+  Remove-from-history row, which this patch rebuilt by hand, with an
+  Actions grid, so the patch found nothing to replace and the button
+  disappeared (no crash, only a log warning). The action is now registered
+  through core KOReader's `FileManager:addFileDialogButtons`, which
+  bookshelf shows as a card in that grid and KOReader shows in its own
+  long-press menu. Its label follows the book: "Add to TBR" or "Remove
+  from TBR".
+- **`2-bookshelf-add-to-tbr.lua`: cover badge fixed and resized.** The badge
+  went into `_overhang_glyph_widgets` (the glyphs bookshelf repaints during
+  its cover-opening effect) without a `FrameContainer`, so it had no painted
+  position and was most likely repainted at the screen's top-left corner.
+  It is now wrapped like bookshelf's own Favourites badge, and sized from
+  bookshelf's new mark width instead of the card width, so it matches the
+  heart beside it again.
+- **`2-bookshelf-on-hold-stripes.lua`: passes `surface` through.** Bookshelf
+  6.x calls `CoverProgress.decide(book, surface)`; the wrapper dropped
+  `surface`, so spine shelves read the covers' mark settings and on-hold
+  spines lost their fade. Spine shelves now keep bookshelf's own fade, and
+  covers keep the stripes.
+
 ## 2026-07-20
 
 - **Added README** documenting all patches — what each targets, what it

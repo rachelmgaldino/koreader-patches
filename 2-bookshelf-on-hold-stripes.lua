@@ -16,6 +16,12 @@
 -- Only affects the "fade" / "both" on_hold_display modes (Bookshelf
 -- settings -> On-hold display). "none" and "pause" are untouched.
 --
+-- Covers only: on bookshelf 6.x's spine shelves (decide()'s "spines"
+-- surface) on-hold books keep bookshelf's own fade. A narrow spine has no
+-- cover art to hatch, so turning its fade off there only took the fade away
+-- (leaving the pause mark, if that's on); face-out covers on a spine shelf
+-- fade with their spines.
+--
 -- INSTALL: copy this file into your KOReader settings directory under
 -- "patches/", e.g. koreader/patches/2-bookshelf-on-hold-stripes.lua.
 --
@@ -68,11 +74,15 @@ local function _installOnHoldStripes()
         --    faded-finished.lua also sets on_hold_fade = true, for FINISHED
         --    books -- without checking status here we'd wrongly convert
         --    those into stripes too, regardless of which patch loads first.
+        --    Bookshelf 6.x calls decide(book, surface), where surface is
+        --    "spines" on a spine shelf and anything else means covers. Every
+        --    argument is passed on untouched, so each surface keeps its own
+        --    mark switches, and "spines" is left alone (see the header).
         local original_decide = CoverProgress.decide
         ---@diagnostic disable-next-line: duplicate-set-field
-        CoverProgress.decide = function(book)
-            local result = original_decide(book)
-            if STRIPE_ENABLED and result and result.on_hold_fade then
+        CoverProgress.decide = function(book, surface, ...)
+            local result = original_decide(book, surface, ...)
+            if STRIPE_ENABLED and surface ~= "spines" and result and result.on_hold_fade then
                 local status = _resolveStatus(book)
                 if status == "on_hold" or status == "abandoned" then
                     -- False so the stock renderer keeps normal border/shadow
@@ -99,7 +109,7 @@ local function _installOnHoldStripes()
             local ok5, wants_stripe = pcall(function()
                 return self.show_progress
                     and not self.is_selected and not self.is_bulk_selected
-                    and CoverProgress.decide(self.book).on_hold_stripe
+                    and CoverProgress.decide(self.book, self.marks_surface).on_hold_stripe
             end)
             if ok5 and wants_stripe then
                 local ok6, colors = pcall(CoverProgress.resolvedColors)
