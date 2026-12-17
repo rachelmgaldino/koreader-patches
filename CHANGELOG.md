@@ -5,6 +5,11 @@
 Compatibility pass for bookshelf 6.9.0 (from 4.4.1) and bookends 5.31.0
 (from 5.22.0).
 
+- **`2-hardcoverapp-safe-pagemap.lua`: now tracked here.** Written and
+  installed on the Kindle in March 2026 but never committed. It makes
+  hardcoverapp's `PageMapper:usePageMap` and `cachePageMap` check that the
+  page map exists before using it, so a missing one no longer raises a Lua
+  error during sync.
 - **`2-bookshelf-add-to-tbr.lua`: the TBR button is back, as an action
   card.** Bookshelf 6.x replaced the Edit tab's Favourite /
   Remove-from-history row, which this patch rebuilt by hand, with an

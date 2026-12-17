@@ -33,6 +33,7 @@ A patch renamed with a trailing `.disabled` (e.g. `2-bookshelf-faded-finished.lu
 | `2-rakuyomi-shorten-timeout.lua` | rakuyomi | Shortens the default backend request timeout from ~60s to 10s, so a stuck request fails fast instead of freezing the reader for up to a minute. |
 | `2-hardcoverapp-mark-reading-prompt.lua` | [hardcoverapp](https://github.com/Billiam/hardcoverapp.koplugin) | After N pages (default 10, adjustable via a spinner added to hardcoverapp's own Settings) of a book, checks its Hardcover status: prompts to mark it Currently Reading if linked but not already, or to link *and* mark it if not linked at all. |
 | `2-hardcoverapp-sync-rating.lua` | core (`BookStatusWidget`) + hardcoverapp | Syncs a book's star rating to Hardcover the moment it's set — hardcoverapp's own automatic sync only ever looks at read *status*, never the rating sitting right next to it in the same sidecar data. Also dedupes the end-of-book notification down to one. |
+| `2-hardcoverapp-safe-pagemap.lua` | hardcoverapp | Makes Hardcover's page-number mapping crash-proof: `PageMapper:usePageMap` and `cachePageMap` use KOReader's page map without checking it exists, so a missing one raised a Lua error during sync. Same logic with checks; anything missing means "no page map", and Hardcover uses the plain page number. |
 
 ## Conventions
 
