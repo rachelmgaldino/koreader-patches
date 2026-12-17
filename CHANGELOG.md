@@ -2,6 +2,14 @@
 
 ## 2026-12-16
 
+- **`2-rakuyomi-keep-read-chapters.lua`: new.** Adds "Keep last read
+  chapters" to rakuyomi's Settings, under "Preload chapters on reader open"
+  (default 1, 0 = off). Whenever a chapter opens, the read chapter N+1
+  before it is deleted, so the last N read chapters stay on disk with their
+  saved page. Replaces rakuyomi's "Delete downloads after marking as read",
+  which deletes a chapter and its saved page as soon as it is marked read,
+  so going back reopened the previous chapter on page 1.
+
 Compatibility pass for bookshelf 6.9.0 (from 4.4.1) and bookends 5.31.0
 (from 5.22.0).
 
